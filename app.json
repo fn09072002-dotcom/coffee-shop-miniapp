@@ -1,20 +1,14 @@
 {
-  "pages": ["pages/index/index", "pages/demo/index", "pages/detail/index"],
+  "pages": ["pages/index/index", "pages/demo/index", "pages/detail/index", "pages/panier/index"],
   "tabBar": {
     "custom": true,
     "color": "#8F8F98",
     "selectedColor": "#085EBD",
     "backgroundColor": "#FFFFFF",
-    "list": [
-      {
-        "pagePath": "pages/index/index",
-        "text": "Accueil"
-      },
-      {
-        "pagePath": "pages/demo/index",
-        "text": "Démo"
-      }
-    ]
+  "list": [
+  { "pagePath": "pages/index/index", "text": "Accueil" },
+  { "pagePath": "pages/panier/index", "text": "Panier" }
+]
   },
   "style": "v2",
   "window": {

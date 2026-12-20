@@ -53,6 +53,13 @@ Page({
     this.loadBestSellers();
   },
 
+    onShow() {
+    const tabBar = typeof this.getTabBar === 'function' && this.getTabBar();
+    if (tabBar) {
+      tabBar.setData({ selected: 0 });
+    }
+  },
+
   onUnload() {
     clearTimeout(this._slowTimer);
     if (typeof this._unsubRoot === 'function') {

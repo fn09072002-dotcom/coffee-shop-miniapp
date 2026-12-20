@@ -1,0 +1,120 @@
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+  padding: 120rpx 32rpx;
+  text-align: center;
+}
+
+.cart {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+  padding: 32rpx;
+}
+
+.line {
+  display: flex;
+  gap: 20rpx;
+  align-items: flex-start;
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+.line--off {
+  opacity: 0.6;
+}
+
+.line__img {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 16rpx;
+  background: #eee;
+  flex-shrink: 0;
+}
+
+.line__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.line__name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.line__unit {
+  font-size: 24rpx;
+  color: #888;
+}
+
+.line__note {
+  font-size: 22rpx;
+  color: #b3261e;
+}
+
+.line__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.line__sub {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #6f4e37;
+}
+
+.line__remove {
+  font-size: 32rpx;
+  color: #999;
+  padding: 0 8rpx;
+}
+
+.qty {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.qty__btn {
+  width: 56rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  text-align: center;
+  font-size: 32rpx;
+  border-radius: 28rpx;
+  background: #f0e6dd;
+  color: #6f4e37;
+}
+
+.qty__value {
+  font-size: 28rpx;
+  font-weight: 600;
+  min-width: 40rpx;
+  text-align: center;
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 8rpx;
+}
+
+.total__label {
+  font-size: 30rpx;
+  color: #555;
+}
+
+.total__value {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #6f4e37;
+}
