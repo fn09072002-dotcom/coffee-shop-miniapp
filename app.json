@@ -5,7 +5,8 @@
   "pages/detail/index",
   "pages/panier/index",
   "pages/favoris/index",
-  "pages/catalogue/index"
+  "pages/catalogue/index",
+  "pages/paiement/index"
 ],
   "tabBar": {
     "custom": true,

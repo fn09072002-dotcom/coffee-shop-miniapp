@@ -71,3 +71,26 @@ export const removeFromCart = (productId) => {
 };
 
 export const clearCart = () => write(CART_KEY, []);
+
+// ---- Commande en attente (paiement fait, commande peut-être pas encore créée) ----
+const PENDING_KEY = 'shop.pendingOrder';
+// { transactionId, items: [{ productId, quantity }], totalLabel }
+
+export const getPendingOrder = () => {
+  try {
+    const value = wx.getStorageSync(PENDING_KEY);
+    return value && value.transactionId ? value : null;
+  } catch (e) {
+    return null;
+  }
+};
+
+export const setPendingOrder = (order) => write(PENDING_KEY, order);
+
+export const clearPendingOrder = () => {
+  try {
+    wx.removeStorageSync(PENDING_KEY);
+  } catch (e) {
+    // rien à faire : la clé n'existait pas ou le stockage est indisponible
+  }
+};

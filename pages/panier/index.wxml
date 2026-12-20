@@ -52,4 +52,6 @@
       Aucun café du panier n'est disponible pour le moment.
     </app-typography>
   </view>
+    <view class="tab-spacer"></view>
+
 </view>

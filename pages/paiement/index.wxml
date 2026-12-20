@@ -1,0 +1,65 @@
+<view class="d-flex flex-column w-100 page" style="{{ rootStyle }}">
+  <app-nav-bar title="Paiement" showBack="{{ status !== 'success' }}" />
+
+  <view wx:if="{{ status === 'loading' }}" class="state">
+    <app-typography size="14" color="#666">Vérification de ton panier…</app-typography>
+  </view>
+
+  <view wx:elif="{{ status === 'loadError' }}" class="state">
+    <app-typography size="14" color="#B3261E">{{ message }}</app-typography>
+    <app-button type="primary" bind:onPress="handleRetryLoad">Réessayer</app-button>
+  </view>
+
+  <view wx:elif="{{ status === 'blocked' }}" class="state">
+    <app-typography size="16" weight="600" color="#333">Commande impossible pour le moment</app-typography>
+    <app-typography wx:for="{{ issues }}" wx:key="*this" size="13" color="#B3261E">{{ item }}</app-typography>
+    <app-button type="primary" bind:onPress="handleBackToCart">Retour au panier</app-button>
+  </view>
+
+  <view wx:elif="{{ status === 'review' }}" class="summary">
+    <app-typography size="18" weight="700" color="#333">Récapitulatif</app-typography>
+
+    <view class="row" wx:for="{{ lines }}" wx:key="id">
+      <view class="row__left">
+        <text class="row__name">{{ item.name }}</text>
+        <text class="row__detail">{{ item.quantity }} × {{ item.unitLabel }}</text>
+      </view>
+      <text class="row__sub">{{ item.subtotalLabel }}</text>
+    </view>
+
+    <view class="total">
+      <text class="total__label">Total à payer</text>
+      <text class="total__value">{{ totalLabel }}</text>
+    </view>
+
+    <app-button type="primary" bind:onPress="handlePay">Payer {{ totalLabel }}</app-button>
+    <app-typography size="12" color="#999">Paiement simulé : aucun argent n'est débité.</app-typography>
+  </view>
+
+  <view wx:elif="{{ status === 'processing' }}" class="state">
+    <app-typography size="14" color="#666">{{ message }}</app-typography>
+    <app-typography size="12" color="#999">Ne ferme pas l'application.</app-typography>
+  </view>
+
+  <view wx:elif="{{ status === 'pending' }}" class="state">
+    <app-typography size="16" weight="600" color="#333">Commande à confirmer</app-typography>
+    <app-typography wx:if="{{ totalLabel }}" size="14" color="#6f4e37">{{ totalLabel }}</app-typography>
+    <app-typography size="13" color="#666">{{ message }}</app-typography>
+    <app-button type="primary" bind:onPress="handleFinalize">Finaliser</app-button>
+  </view>
+
+  <view wx:elif="{{ status === 'error' }}" class="state">
+    <app-typography size="16" weight="600" color="#B3261E">La commande n'a pas pu être créée</app-typography>
+    <app-typography size="13" color="#666">{{ message }}</app-typography>
+    <app-button type="primary" bind:onPress="handleBackToCart">Retour au panier</app-button>
+  </view>
+
+  <view wx:else class="state">
+    <app-typography size="22" weight="700" color="#6f4e37">Merci ! ☕</app-typography>
+    <app-typography size="14" color="#333">Ta commande est confirmée.</app-typography>
+    <app-typography wx:if="{{ orderId }}" size="13" color="#666">Commande n°{{ orderId }}</app-typography>
+    <app-typography size="14" weight="600" color="#6f4e37">{{ totalLabel }}</app-typography>
+    <app-button type="primary" bind:onPress="handleOpenOrders">Voir mes commandes</app-button>
+    <app-button type="secondary" bind:onPress="handleGoHome">Retour à l'accueil</app-button>
+  </view>
+</view>

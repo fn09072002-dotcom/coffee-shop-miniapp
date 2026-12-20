@@ -1,0 +1,66 @@
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20rpx;
+  padding: 120rpx 40rpx;
+  text-align: center;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+  padding: 32rpx;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+.row__left {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.row__name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.row__detail {
+  font-size: 24rpx;
+  color: #888;
+}
+
+.row__sub {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #6f4e37;
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 8rpx;
+}
+
+.total__label {
+  font-size: 30rpx;
+  color: #555;
+}
+
+.total__value {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #6f4e37;
+}

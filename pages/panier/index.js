@@ -168,10 +168,15 @@ Page({
   },
 
   // La page Paiement sera créée à l'étape suivante.
-  handleCheckout() {
+   handleCheckout() {
     wx.navigateTo({
       url: '/pages/paiement/index',
-      fail: () => wx.showToast({ title: 'Page bientôt disponible', icon: 'none' }),
+      fail: (err) =>
+        wx.showModal({
+          title: 'Navigation impossible',
+          content: String((err && err.errMsg) || err),
+          showCancel: false,
+        }),
     });
   },
 });
