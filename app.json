@@ -1,12 +1,19 @@
 {
-  "pages": ["pages/index/index", "pages/demo/index", "pages/detail/index", "pages/panier/index"],
+  "pages": [
+  "pages/index/index",
+  "pages/demo/index",
+  "pages/detail/index",
+  "pages/panier/index",
+  "pages/favoris/index"
+],
   "tabBar": {
     "custom": true,
     "color": "#8F8F98",
     "selectedColor": "#085EBD",
     "backgroundColor": "#FFFFFF",
-  "list": [
+ "list": [
   { "pagePath": "pages/index/index", "text": "Accueil" },
+  { "pagePath": "pages/favoris/index", "text": "Favoris" },
   { "pagePath": "pages/panier/index", "text": "Panier" }
 ]
   },

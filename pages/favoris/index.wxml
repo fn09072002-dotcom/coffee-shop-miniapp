@@ -1,0 +1,37 @@
+<view class="d-flex flex-column w-100 page" style="{{ rootStyle }}">
+  <app-nav-bar title="Mes favoris" showBack="{{ false }}" />
+
+  <view wx:if="{{ status === 'loading' }}" class="state">
+    <app-typography size="14" color="#666">Chargement des favoris…</app-typography>
+  </view>
+
+  <view wx:elif="{{ status === 'error' }}" class="state">
+    <app-typography size="14" color="#B3261E">{{ errorMessage }}</app-typography>
+    <app-button type="primary" bind:onPress="handleRetry">Réessayer</app-button>
+  </view>
+
+  <view wx:elif="{{ status === 'empty' }}" class="state">
+    <app-typography size="16" weight="600" color="#333">Aucun favori pour le moment</app-typography>
+    <app-typography size="13" color="#666">Appuie sur le cœur d'un café pour le retrouver ici.</app-typography>
+    <app-button type="primary" bind:onPress="handleGoHome">Découvrir les cafés</app-button>
+  </view>
+
+  <view wx:else class="grid">
+    <view
+      class="coffee"
+      wx:for="{{ products }}"
+      wx:key="id"
+      data-id="{{ item.id }}"
+      bindtap="handleOpenProduct"
+    >
+      <image class="coffee__img" src="{{ item.imageUrl }}" mode="aspectFill" />
+      <text class="coffee__like" data-id="{{ item.id }}" catchtap="handleUnlike">♥</text>
+      <view class="coffee__body">
+        <text class="coffee__name">{{ item.name }}</text>
+        <text class="coffee__cat">{{ item.categoryName }}</text>
+        <text class="coffee__price">{{ item.priceLabel }}</text>
+        <text wx:if="{{ !item.inStock }}" class="coffee__out">Rupture de stock</text>
+      </view>
+    </view>
+  </view>
+</view>
