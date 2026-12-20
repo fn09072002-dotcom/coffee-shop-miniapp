@@ -23,6 +23,7 @@ const TABS = [
   { pagePath: '/pages/index/index', text: 'Accueil', icon: 'home' },
   { pagePath: '/pages/favoris/index', text: 'Favoris', icon: 'heart' },
   { pagePath: '/pages/panier/index', text: 'Panier', icon: 'cart' },
+  { pagePath: '/pages/commandes/index', text: 'Commandes', icon: 'receipt' },
 ];
 /** Gap kept below the labels when a gesture bar is present, in px. */
 const BAR_EDGE_PX = 10;

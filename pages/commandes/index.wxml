@@ -1,0 +1,40 @@
+<view class="d-flex flex-column w-100 page" style="{{ rootStyle }}">
+  <app-nav-bar title="Mes commandes" showBack="{{ false }}" />
+
+  <view wx:if="{{ status === 'loading' }}" class="state">
+    <app-typography size="14" color="#666">Chargement des commandes…</app-typography>
+  </view>
+
+  <view wx:elif="{{ status === 'error' }}" class="state">
+    <app-typography size="14" color="#B3261E">{{ errorMessage }}</app-typography>
+    <app-button type="primary" bind:onPress="handleRetry">Réessayer</app-button>
+  </view>
+
+  <view wx:elif="{{ status === 'empty' }}" class="state">
+    <app-typography size="16" weight="600" color="#333">Aucune commande pour le moment</app-typography>
+    <app-typography size="13" color="#666">Tes commandes apparaîtront ici après ton premier achat.</app-typography>
+    <app-button type="primary" bind:onPress="handleGoHome">Découvrir les cafés</app-button>
+  </view>
+
+  <view wx:else class="orders">
+    <view class="order" wx:for="{{ orders }}" wx:key="id">
+      <view class="order__head">
+        <text class="order__id">Commande n°{{ item.id }}</text>
+        <text wx:if="{{ item.statusLabel }}" class="order__status">{{ item.statusLabel }}</text>
+      </view>
+      <text wx:if="{{ item.dateLabel }}" class="order__date">{{ item.dateLabel }}</text>
+
+      <view class="line" wx:for="{{ item.lines }}" wx:for-item="line" wx:key="key">
+        <text class="line__name">{{ line.quantity }} × {{ line.name }}</text>
+        <text class="line__sub">{{ line.lineLabel }}</text>
+      </view>
+
+      <view class="order__total">
+        <text class="order__total-label">Total</text>
+        <text class="order__total-value">{{ item.totalLabel }}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tab-spacer"></view>
+</view>
