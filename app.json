@@ -1,5 +1,5 @@
 {
-  "pages": ["pages/index/index", "pages/demo/index"],
+  "pages": ["pages/index/index", "pages/demo/index", "pages/detail/index"],
   "tabBar": {
     "custom": true,
     "color": "#8F8F98",

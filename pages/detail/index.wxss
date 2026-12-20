@@ -1,0 +1,94 @@
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+  padding: 120rpx 32rpx;
+  text-align: center;
+}
+
+.detail__img {
+  width: 100%;
+  height: 480rpx;
+  background: #eee;
+}
+
+.detail__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  padding: 32rpx;
+}
+
+.detail__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.detail__name {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #333;
+}
+
+.detail__like {
+  font-size: 52rpx;
+  color: #b3261e;
+  padding: 0 16rpx;
+}
+
+.detail__meta {
+  font-size: 24rpx;
+  color: #888;
+}
+
+.detail__desc {
+  font-size: 28rpx;
+  color: #555;
+  line-height: 1.5;
+}
+
+.detail__price {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #6f4e37;
+}
+
+.detail__out {
+  font-size: 28rpx;
+  color: #b3261e;
+  font-weight: 600;
+}
+
+.detail__buy {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+  margin-top: 16rpx;
+}
+
+.qty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40rpx;
+}
+
+.qty__btn {
+  width: 72rpx;
+  height: 72rpx;
+  line-height: 72rpx;
+  text-align: center;
+  font-size: 40rpx;
+  border-radius: 36rpx;
+  background: #f0e6dd;
+  color: #6f4e37;
+}
+
+.qty__value {
+  font-size: 36rpx;
+  font-weight: 600;
+  min-width: 60rpx;
+  text-align: center;
+}
