@@ -38,11 +38,13 @@ Component({
   },
 
   methods: {
-    goBack() {
-      const pages = getCurrentPages();
-      if (pages.length > 1) {
+      goBack() {
+      if (getCurrentPages().length > 1) {
         wx.navigateBack();
+        return;
       }
+      // Aucune page derrière : retour à l'accueil.
+      wx.switchTab({ url: '/pages/index/index' });
     },
   },
 });

@@ -35,11 +35,12 @@
 }
 
 .osn-nav-bar__back-icon {
-  font-size: 44rpx;
-  font-weight: 700;
-  color: #333;
-  line-height: 1;
-  margin-top: -4rpx;
+  width: 18rpx;
+  height: 18rpx;
+  border-left: 5rpx solid #333;
+  border-bottom: 5rpx solid #333;
+  transform: rotate(45deg);
+  margin-left: 8rpx;
 }
 
 .osn-nav-bar__title {
