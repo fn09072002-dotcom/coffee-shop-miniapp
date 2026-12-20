@@ -45,4 +45,6 @@
       Voir tous les produits
     </app-button>
   </view>
+    <view class="tab-spacer"></view>
+
 </view>

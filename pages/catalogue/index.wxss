@@ -1,0 +1,140 @@
+.page {
+  padding-bottom: 220rpx;
+}
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  padding: 16rpx 32rpx 0;
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 999rpx;
+  padding: 0 32rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+.search__input {
+  flex: 1;
+  height: 80rpx;
+  font-size: 28rpx;
+}
+
+.search__clear {
+  padding: 16rpx;
+  font-size: 28rpx;
+  color: #999;
+}
+
+.chips {
+  width: 100%;
+}
+
+.chips__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+.chip {
+  display: inline-block;
+  padding: 12rpx 28rpx;
+  border-radius: 999rpx;
+  font-size: 26rpx;
+  background: #f0e6dd;
+  color: #6f4e37;
+}
+
+.chip--sort {
+  background: #f4f4f5;
+  color: #555;
+}
+
+.chip--on {
+  background: #6f4e37;
+  color: #fff;
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+  padding: 120rpx 32rpx;
+  text-align: center;
+}
+
+.list {
+  padding: 24rpx 32rpx 0;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 24rpx 0;
+}
+
+.coffee {
+  width: 48%;
+  background: #fff;
+  border-radius: 24rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+.coffee__img {
+  width: 100%;
+  height: 240rpx;
+  background: #eee;
+}
+
+.coffee__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  padding: 16rpx 20rpx 20rpx;
+}
+
+.coffee__name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.coffee__cat {
+  font-size: 22rpx;
+  color: #888;
+}
+
+.coffee__price {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #6f4e37;
+}
+
+.coffee__out {
+  font-size: 22rpx;
+  color: #b3261e;
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  padding: 32rpx 0;
+}
+
+.more__text {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.more__retry {
+  font-size: 24rpx;
+  color: #b3261e;
+  text-align: center;
+}

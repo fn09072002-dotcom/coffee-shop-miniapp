@@ -4,7 +4,8 @@
   "pages/demo/index",
   "pages/detail/index",
   "pages/panier/index",
-  "pages/favoris/index"
+  "pages/favoris/index",
+  "pages/catalogue/index"
 ],
   "tabBar": {
     "custom": true,

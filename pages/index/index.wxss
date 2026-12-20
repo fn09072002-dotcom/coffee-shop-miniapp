@@ -69,3 +69,7 @@
   font-size: 22rpx;
   color: #b3261e;
 }
+
+.tab-spacer {
+  height: 260rpx;
+}

@@ -1,0 +1,86 @@
+<view class="d-flex flex-column w-100 page" style="{{ rootStyle }}">
+  <app-nav-bar title="Catalogue" showBack="{{ true }}" />
+
+  <view class="filters">
+    <view class="search">
+      <input
+        class="search__input"
+        type="text"
+        confirm-type="search"
+        placeholder="Rechercher un café…"
+        value="{{ search }}"
+        bindinput="handleSearchInput"
+        bindconfirm="handleSearchInput"
+      />
+      <text wx:if="{{ search }}" class="search__clear" bindtap="handleSearchClear">✕</text>
+    </view>
+
+    <view scroll-x class="chips" enhanced show-scrollbar="{{ false }}">
+      <view class="chips__row">
+        <text class="chip {{ category === '' ? 'chip--on' : '' }}" data-slug="" bindtap="handleCategory">Tous</text>
+        <text
+          wx:for="{{ categories }}"
+          wx:key="id"
+          class="chip {{ category === item.slug ? 'chip--on' : '' }}"
+          data-slug="{{ item.slug }}"
+          bindtap="handleCategory"
+        >{{ item.name }}</text>
+      </view>
+    </view>
+
+    <view scroll-x class="chips" enhanced show-scrollbar="{{ false }}">
+      <view class="chips__row">
+        <text
+          wx:for="{{ sorts }}"
+          wx:key="value"
+          class="chip chip--sort {{ sort === item.value ? 'chip--on' : '' }}"
+          data-sort="{{ item.value }}"
+          bindtap="handleSort"
+        >{{ item.label }}</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{ status === 'loading' }}" class="state">
+    <app-typography size="14" color="#666">Chargement des cafés…</app-typography>
+  </view>
+
+  <view wx:elif="{{ status === 'error' }}" class="state">
+    <app-typography size="14" color="#B3261E">{{ errorMessage }}</app-typography>
+    <app-button type="primary" bind:onPress="handleRetry">Réessayer</app-button>
+  </view>
+
+  <view wx:elif="{{ status === 'empty' }}" class="state">
+    <app-typography size="16" weight="600" color="#333">Aucun café ne correspond</app-typography>
+    <app-typography size="13" color="#666">Essaie une autre recherche ou une autre catégorie.</app-typography>
+    <app-button type="secondary" bind:onPress="handleReset">Tout afficher</app-button>
+  </view>
+
+  <view wx:else class="list">
+    <view class="grid">
+      <view
+        class="coffee"
+        wx:for="{{ products }}"
+        wx:key="id"
+        data-id="{{ item.id }}"
+        bindtap="handleOpenProduct"
+      >
+        <image class="coffee__img" src="{{ item.imageUrl }}" mode="aspectFill" />
+        <view class="coffee__body">
+          <text class="coffee__name">{{ item.name }}</text>
+          <text class="coffee__cat">{{ item.categoryName }}</text>
+          <text class="coffee__price">{{ item.priceLabel }}</text>
+          <text wx:if="{{ !item.inStock }}" class="coffee__out">Rupture de stock</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="more">
+      <text wx:if="{{ loadingMore }}" class="more__text">Chargement…</text>
+      <text wx:elif="{{ moreFailed }}" class="more__retry" bindtap="handleRetryMore">
+        Impossible de charger la suite. Appuie pour réessayer.
+      </text>
+      <text wx:elif="{{ page >= totalPages }}" class="more__text">Tu as tout vu ☕</text>
+    </view>
+  </view>
+</view>
