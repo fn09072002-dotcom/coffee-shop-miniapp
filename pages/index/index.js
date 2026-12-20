@@ -1,95 +1,100 @@
 // ============================================================================
-// HOME PAGE
-// Demonstrates: initPromise pattern, EventBus, rootStyle binding, component
-// usage, deep-link params, navigation
+// ACCUEIL : meilleures ventes de l'API de cafés
+// États de la page : loading → ready | empty | error
 // ============================================================================
 
 import { createLogger } from '../../utils/logger';
-import { describeEntry } from '../../utils/services/deeplink';
+import { shopAPI } from '../../utils/apis/shop';
 
 const log = createLogger('home');
 const app = getApp();
 const { STATE_KEYS } = app.globalData;
 
+// Après ce délai, on prévient le client que le serveur (Render) se réveille.
+const SLOW_AFTER_MS = 5000;
+
+// 2500 → "2 500 FCFA"
+const formatPrice = (amount) => `${String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} FCFA`;
+
+// On ne garde que ce que l'écran affiche, avec le prix déjà formaté.
+const toCard = (product) => ({
+  id: product.id,
+  name: product.name,
+  imageUrl: product.imageUrl,
+  inStock: product.inStock,
+  categoryName: product.category ? product.category.name : '',
+  priceLabel: formatPrice(product.price),
+});
+
+const messageFor = (err) =>
+  err && err.status === 0
+    ? 'Impossible de joindre le serveur. Vérifie ta connexion.'
+    : (err && err.message) || 'Une erreur est survenue.';
+
 Page({
   data: {
-    isLoading: true,
-    userName: '',
-    showModal: false,
-    /** Safe-area insets + theme, bound on the root view (published by app.js). */
     rootStyle: '',
-    /** The deep-link params the host handed over, as one readable line ('' when none). */
-    entryLine: '',
+    status: 'loading', // 'loading' | 'ready' | 'empty' | 'error'
+    slow: false,
+    errorMessage: '',
+    products: [],
   },
 
-  /**
-   * Page initialization
-   * Awaits app initialization before accessing shared state
-   */
-  async onLoad() {
+  onLoad() {
     const { eventBus } = app.globalData;
 
-    // The root style is readable before boot completes: bind it first so the
-    // screen never paints under the notch, then follow its changes (a brand
-    // colour resolved later).
+    // Le style (thème + zones sûres) est lisible tout de suite.
     this.setData({ rootStyle: eventBus.getState(STATE_KEYS.ROOT_STYLE) || '' });
     this._unsubRoot = eventBus.onState(STATE_KEYS.ROOT_STYLE, (style) => {
       this.setData({ rootStyle: style || '' });
     });
 
-    // Wait for app initialization to complete (non-blocking pattern)
-    await app.globalData.initPromise;
-
-    const userData = eventBus.getState(STATE_KEYS.USER_DATA);
-    const entry = eventBus.getState(STATE_KEYS.ENTRY_PARAMS);
-
-    this.setData({
-      isLoading: false,
-      userName: userData?.fullName || 'Invité',
-      entryLine: entry ? describeEntry(entry) : '',
-    });
-
-    // Subscribe to user data changes (the listener receives the VALUE)
-    this._unsubUser = eventBus.onState(STATE_KEYS.USER_DATA, (data) => {
-      this.setData({ userName: data?.fullName || 'Invité' });
-    });
-
-    log.debug('home ready');
+    // Le catalogue est public : pas besoin d'attendre l'identité du host.
+    this.loadBestSellers();
   },
 
-  /**
-   * Cleanup subscriptions on page unload
-   */
   onUnload() {
-    [this._unsubUser, this._unsubRoot].forEach((unsub) => {
-      if (typeof unsub === 'function') {
-        unsub();
-      }
+    clearTimeout(this._slowTimer);
+    if (typeof this._unsubRoot === 'function') {
+      this._unsubRoot();
+    }
+  },
+
+  async loadBestSellers() {
+    this.setData({ status: 'loading', slow: false, errorMessage: '' });
+    this._slowTimer = setTimeout(() => this.setData({ slow: true }), SLOW_AFTER_MS);
+
+    try {
+      const list = await shopAPI.bestSellers();
+      // /products/best-sellers renvoie directement un tableau.
+      const products = (Array.isArray(list) ? list : []).map(toCard);
+      this.setData({ products, status: products.length ? 'ready' : 'empty' });
+    } catch (err) {
+      log.warn('best-sellers failed:', err);
+      this.setData({ status: 'error', errorMessage: messageFor(err) });
+    } finally {
+      clearTimeout(this._slowTimer);
+      this.setData({ slow: false });
+    }
+  },
+
+  handleRetry() {
+    this.loadBestSellers();
+  },
+
+  // Ces deux pages seront créées aux étapes suivantes.
+  handleOpenCatalogue() {
+    wx.navigateTo({
+      url: '/pages/catalogue/index',
+      fail: () => wx.showToast({ title: 'Page bientôt disponible', icon: 'none' }),
     });
   },
 
-  // ==========================================================================
-  // EVENT HANDLERS
-  // ==========================================================================
-
-  /**
-   * Navigate to demo page (a tab: switchTab, not navigateTo)
-   */
-  handleNavigateDemo() {
-    wx.switchTab({ url: '/pages/demo/index' });
-  },
-
-  /**
-   * Toggle modal visibility
-   */
-  handleToggleModal() {
-    this.setData({ showModal: !this.data.showModal });
-  },
-
-  /**
-   * Close modal
-   */
-  handleCloseModal() {
-    this.setData({ showModal: false });
+  handleOpenProduct(event) {
+    const { id } = event.currentTarget.dataset;
+    wx.navigateTo({
+      url: `/pages/detail/index?id=${id}`,
+      fail: () => wx.showToast({ title: 'Page bientôt disponible', icon: 'none' }),
+    });
   },
 });
