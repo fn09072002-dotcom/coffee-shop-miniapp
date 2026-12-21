@@ -17,7 +17,6 @@
 // ============================================================================
 
 import { Bus } from './utils/event/index';
-import { shopAPI } from './utils/apis/shop';
 import { nativeService } from './utils/apis/native';
 import { httpClient } from './utils/apis/http';
 import { buildThemeStyle } from './utils/theme';
@@ -312,22 +311,11 @@ App({
         Bus.setState(STATE_KEYS.APP_LOADING, false);
       });
 
-    this.handleEntry(options, 'launch');
-        // TEST TEMPORAIRE : à retirer quand l'accueil fera ses propres appels
-    shopAPI
-      .bestSellers()
-      .then((res) => {
-        const n = (res && res.data && res.data.length) || (Array.isArray(res) ? res.length : 0);
-        wx.showModal({ title: 'API OK', content: `${n} cafés reçus`, showCancel: false });
-      })
-      .catch((err) => {
-        wx.showModal({
-          title: 'API ERREUR',
-          content: `${err.status} : ${err.message}`,
-          showCancel: false,
-        });
-      });
+        this.handleEntry(options, 'launch');
+
+    
   },
+    
 
   /**
    * Publish the string every page root binds: safe-area insets + theme.

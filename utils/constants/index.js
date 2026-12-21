@@ -196,7 +196,7 @@ export const ANALYTICS_EVENTS = Object.freeze({
  * @readonly
  */
 export const DEV_FALLBACK = Object.freeze({
-  MSISDN: '770000001',
+  MSISDN: '766172479',
   FULL_NAME: 'Dev User',
   /** The simulator has no contact list: a few names to pick from. */
   CONTACTS: Object.freeze([
