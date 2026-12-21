@@ -8,7 +8,7 @@
 import { createLogger } from '../../utils/logger';
 import { shopAPI } from '../../utils/apis/shop';
 import { formatPrice } from '../../utils/shop-format';
-import { getLikes, toggleLike } from '../../utils/shop-storage';
+import { getLikes, toggleLike, addOneToCart } from '../../utils/shop-storage';
 
 const log = createLogger('favoris');
 const app = getApp();
@@ -24,6 +24,7 @@ const toCard = (product) => ({
   name: product.name,
   imageUrl: product.imageUrl,
   inStock: product.inStock,
+  stock: product.stock,
   categoryName: product.category ? product.category.name : '',
   priceLabel: formatPrice(product.price),
 });
@@ -87,6 +88,15 @@ Page({
     this.setData({ products, status: products.length ? 'ready' : 'empty' });
   },
 
+  handleAddToCart(event) {
+    const id = Number(event.currentTarget.dataset.id);
+    const stock = Number(event.currentTarget.dataset.stock);
+    if (addOneToCart(id, stock)) {
+      wx.showToast({ title: 'Ajout\u00e9 au panier', icon: 'success' });
+    } else {
+      wx.showToast({ title: 'Quantit\u00e9 maximale atteinte', icon: 'none' });
+    }
+  },
   handleOpenProduct(event) {
     wx.navigateTo({ url: `/pages/detail/index?id=${event.currentTarget.dataset.id}` });
   },

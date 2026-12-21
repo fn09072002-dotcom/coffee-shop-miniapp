@@ -28,6 +28,7 @@
 }
 
 .coffee {
+  position: relative;
   width: 48%;
   background: #fff;
   border-radius: 24rpx;
@@ -72,4 +73,18 @@
 
 .tab-spacer {
   height: 260rpx;
+}
+
+.coffee__add {
+  position: absolute;
+  right: 16rpx;
+  bottom: 16rpx;
+  width: 64rpx;
+  height: 64rpx;
+  line-height: 60rpx;
+  text-align: center;
+  font-size: 40rpx;
+  border-radius: 32rpx;
+  background: #6f4e37;
+  color: #fff;
 }

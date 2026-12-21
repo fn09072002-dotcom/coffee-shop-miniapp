@@ -38,6 +38,13 @@
           <text class="coffee__price">{{ item.priceLabel }}</text>
           <text wx:if="{{ !item.inStock }}" class="coffee__out">Rupture de stock</text>
         </view>
+        <view
+          wx:if="{{ item.inStock }}"
+          class="coffee__add"
+          data-id="{{ item.id }}"
+          data-stock="{{ item.stock }}"
+          catchtap="handleAddToCart"
+        >+</view>
       </view>
     </view>
 

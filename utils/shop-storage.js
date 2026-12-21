@@ -94,3 +94,21 @@ export const clearPendingOrder = () => {
     // rien à faire : la clé n'existait pas ou le stockage est indisponible
   }
 };
+
+// ---- Ajout rapide depuis une carte (bouton « + ») ----
+const MAX_PER_LINE = 20;
+
+export const quantityInCart = (productId) => {
+  const line = getCart().find((l) => l.productId === productId);
+  return line ? line.quantity : 0;
+};
+
+// Ajoute 1 exemplaire. Retourne false si le plafond (stock ou 20) est déjà atteint.
+export const addOneToCart = (productId, stock) => {
+  const cap = Math.min(stock, MAX_PER_LINE);
+  if (quantityInCart(productId) >= cap) {
+    return false;
+  }
+  addToCart(productId, 1, cap);
+  return true;
+};
