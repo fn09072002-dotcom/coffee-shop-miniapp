@@ -4,8 +4,7 @@
 // ============================================================================
 
 import { createLogger } from '../../utils/logger';
-import { shopAPI } from '../../utils/apis/shop';
-import { formatPrice } from '../../utils/shop-format';
+import { productsAPI } from '../../utils/apis/products';
 import { isLiked, toggleLike, addToCart } from '../../utils/shop-storage';
 
 const log = createLogger('detail');
@@ -49,23 +48,16 @@ Page({
     }
     this.setData({ status: 'loading', errorMessage: '' });
     try {
-      const p = await shopAPI.product(this._id);
+      const product = await productsAPI.get(this._id);
+      if (!product) {
+        this.setData({ status: 'error', errorMessage: 'Café introuvable.' });
+        return;
+      }
       this.setData({
         status: 'ready',
-        liked: isLiked(p.id),
+        liked: isLiked(product.id),
         quantity: 1,
-        product: {
-          id: p.id,
-          name: p.name,
-          description: p.description,
-          origin: p.origin,
-          intensity: p.intensity,
-          imageUrl: p.imageUrl,
-          stock: p.stock,
-          inStock: p.inStock,
-          categoryName: p.category ? p.category.name : '',
-          priceLabel: formatPrice(p.price),
-        },
+        product,
       });
     } catch (err) {
       log.warn('product failed:', err);

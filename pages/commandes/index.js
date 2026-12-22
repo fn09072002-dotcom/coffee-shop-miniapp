@@ -1,58 +1,32 @@
 // ============================================================================
-// COMMANDES : historique du client (identifié par son numéro, en-tête X-Msisdn).
-// États : loading → ready | empty | error
+// COMMANDES : historique de l'utilisateur connecte (session V2).
+// Etats : loading -> ready | empty | error
 // ============================================================================
 
 import { createLogger } from '../../utils/logger';
-import { shopAPI } from '../../utils/apis/shop';
-import { formatPrice } from '../../utils/shop-format';
+import { ordersAPI } from '../../utils/apis/orders';
 
 const log = createLogger('commandes');
 const app = getApp();
 const { STATE_KEYS } = app.globalData;
 
-const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-
-const STATUS_LABELS = {
-  PAID: 'Payée',
-  PENDING: 'En attente',
-  CANCELLED: 'Annulée',
-};
-
-const pad = (n) => String(n).padStart(2, '0');
-
-// Date en français, écrite à la main : le moteur de la mini-app n'a pas la locale fr.
-const formatDate = (iso) => {
-  const d = new Date(iso);
-  if (!iso || Number.isNaN(d.getTime())) {
-    return '';
+const messageFor = (err) => {
+  if (err && err.status === 0) {
+    return 'Impossible de joindre le serveur. Vérifie ta connexion.';
   }
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} à ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  if (err && err.status === 401) {
+    return 'Ta session a expiré. Réessaie dans un instant.';
+  }
+  return (err && err.message) || 'Une erreur est survenue.';
 };
 
-const money = (value) => (typeof value === 'number' ? formatPrice(value) : '');
-
-const itemName = (item) =>
-  item.productName || item.name || (item.product && item.product.name) || `Café n°${item.productId}`;
-
-const toOrder = (order) => ({
-  id: order.id,
-  createdAt: order.createdAt || '',
-  dateLabel: formatDate(order.createdAt),
-  statusLabel: STATUS_LABELS[order.status] || order.status || '',
-  totalLabel: money(order.total),
-  lines: (order.items || []).map((item, index) => ({
-    key: `${order.id}-${item.productId || index}`,
-    name: itemName(item),
-    quantity: item.quantity,
-    lineLabel: money(item.lineTotal),
-  })),
-});
-
-const messageFor = (err) =>
-  err && err.status === 0
-    ? 'Impossible de joindre le serveur. Vérifie ta connexion.'
-    : (err && err.message) || 'Une erreur est survenue.';
+// Les plus recentes d'abord.
+const byNewest = (a, b) => {
+  if (a.createdAt && b.createdAt) {
+    return a.createdAt < b.createdAt ? 1 : -1;
+  }
+  return b.id - a.id;
+};
 
 Page({
   data: {
@@ -82,15 +56,7 @@ Page({
       this.setData({ status: 'loading', errorMessage: '' });
     }
     try {
-      const res = await shopAPI.orders();
-      // La liste peut arriver en tableau ou dans { data: [...] } : on accepte les deux.
-      const raw = Array.isArray(res) ? res : (res && res.data) || [];
-      const orders = raw.map(toOrder).sort((a, b) => {
-        if (a.createdAt && b.createdAt) {
-          return a.createdAt < b.createdAt ? 1 : -1;
-        }
-        return b.id - a.id;
-      });
+      const orders = [...(await ordersAPI.list())].sort(byNewest);
       this.setData({ orders, status: orders.length ? 'ready' : 'empty' });
     } catch (err) {
       log.warn('orders failed:', err);

@@ -12,6 +12,7 @@
 import { createLogger } from '../../utils/logger';
 import { shopAPI } from '../../utils/apis/shop';
 import { formatPrice } from '../../utils/shop-format';
+import { ordersAPI } from '../../utils/apis/orders';
 import {
   getCart,
   clearCart,
@@ -173,7 +174,7 @@ Page({
     this._busy = true;
     this.setData({ status: 'processing', message: 'Envoi de la commande…' });
     try {
-      const order = await shopAPI.createOrder({
+            const order = await ordersAPI.create({
         transactionId: pending.transactionId,
         items: pending.items,
       });
