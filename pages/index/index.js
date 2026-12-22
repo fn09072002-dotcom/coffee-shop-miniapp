@@ -4,7 +4,7 @@
 // ============================================================================
 
 import { createLogger } from '../../utils/logger';
-import { shopAPI } from '../../utils/apis/shop';
+import { productsAPI } from '../../utils/apis/products';
 import { addOneToCart } from '../../utils/shop-storage';
 
 const log = createLogger('home');
@@ -13,20 +13,6 @@ const { STATE_KEYS } = app.globalData;
 
 // Après ce délai, on prévient le client que le serveur (Render) se réveille.
 const SLOW_AFTER_MS = 5000;
-
-// 2500 → "2 500 FCFA"
-const formatPrice = (amount) => `${String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} FCFA`;
-
-// On ne garde que ce que l'écran affiche, avec le prix déjà formaté.
-const toCard = (product) => ({
-  id: product.id,
-  name: product.name,
-  imageUrl: product.imageUrl,
-  inStock: product.inStock,
-  stock: product.stock,
-  categoryName: product.category ? product.category.name : '',
-  priceLabel: formatPrice(product.price),
-});
 
 const messageFor = (err) =>
   err && err.status === 0
@@ -74,9 +60,7 @@ Page({
     this._slowTimer = setTimeout(() => this.setData({ slow: true }), SLOW_AFTER_MS);
 
     try {
-      const list = await shopAPI.bestSellers();
-      // /products/best-sellers renvoie directement un tableau.
-      const products = (Array.isArray(list) ? list : []).map(toCard);
+      const products = await productsAPI.bestSellers();
       this.setData({ products, status: products.length ? 'ready' : 'empty' });
     } catch (err) {
       log.warn('best-sellers failed:', err);
