@@ -7,8 +7,8 @@
 // ============================================================================
 
 import { createLogger } from '../../utils/logger';
-import { shopAPI } from '../../utils/apis/shop';
-import { formatPrice } from '../../utils/shop-format';
+import { productsAPI } from '../../utils/apis/products';
+import { formatPrice } from '../../utils/formatters/money';
 import { getCart, setQuantity, removeFromCart } from '../../utils/shop-storage';
 
 const log = createLogger('panier');
@@ -94,7 +94,7 @@ Page({
   },
 
   // Un onglet reste en mémoire : on recharge à chaque affichage.
-   onShow() {
+  onShow() {
     const tabBar = typeof this.getTabBar === 'function' && this.getTabBar();
     if (tabBar) {
       tabBar.setData({ selected: 2 });
@@ -113,12 +113,9 @@ Page({
       this.setData({ status: 'loading', errorMessage: '' });
     }
     try {
-      const res = await shopAPI.products({
-        ids: cart.map((l) => l.productId).join(','),
-        limit: 50,
-      });
+      const items = await productsAPI.byIds(cart.map((l) => l.productId));
       const byId = {};
-      ((res && res.data) || []).forEach((p) => {
+      items.forEach((p) => {
         byId[p.id] = p;
       });
       const lines = cart.map((stored) => buildLine(stored, byId[stored.productId]));
@@ -167,8 +164,7 @@ Page({
     wx.switchTab({ url: '/pages/index/index' });
   },
 
-  // La page Paiement sera créée à l'étape suivante.
-   handleCheckout() {
+  handleCheckout() {
     wx.navigateTo({
       url: '/pages/paiement/index',
       fail: (err) =>

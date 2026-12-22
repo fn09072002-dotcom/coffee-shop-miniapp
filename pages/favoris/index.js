@@ -6,8 +6,7 @@
 // ============================================================================
 
 import { createLogger } from '../../utils/logger';
-import { shopAPI } from '../../utils/apis/shop';
-import { formatPrice } from '../../utils/shop-format';
+import { productsAPI } from '../../utils/apis/products';
 import { getLikes, toggleLike, addOneToCart } from '../../utils/shop-storage';
 
 const log = createLogger('favoris');
@@ -18,16 +17,6 @@ const messageFor = (err) =>
   err && err.status === 0
     ? 'Impossible de joindre le serveur. Vérifie ta connexion.'
     : (err && err.message) || 'Une erreur est survenue.';
-
-const toCard = (product) => ({
-  id: product.id,
-  name: product.name,
-  imageUrl: product.imageUrl,
-  inStock: product.inStock,
-  stock: product.stock,
-  categoryName: product.category ? product.category.name : '',
-  priceLabel: formatPrice(product.price),
-});
 
 Page({
   data: {
@@ -62,14 +51,14 @@ Page({
       this.setData({ status: 'loading', errorMessage: '' });
     }
     try {
-      const res = await shopAPI.products({ ids: ids.join(','), limit: 50 });
+      const items = await productsAPI.byIds(ids);
       const found = {};
-      ((res && res.data) || []).forEach((p) => {
+      items.forEach((p) => {
         found[p.id] = p;
       });
       // Un café absent de la réponse n'existe plus : on le retire des favoris.
       ids.filter((id) => !found[id]).forEach((id) => toggleLike(id));
-      const products = ids.filter((id) => found[id]).map((id) => toCard(found[id]));
+      const products = ids.filter((id) => found[id]).map((id) => found[id]);
       this.setData({ status: products.length ? 'ready' : 'empty', products });
     } catch (err) {
       log.warn('favorites failed:', err);
@@ -92,11 +81,12 @@ Page({
     const id = Number(event.currentTarget.dataset.id);
     const stock = Number(event.currentTarget.dataset.stock);
     if (addOneToCart(id, stock)) {
-      wx.showToast({ title: 'Ajout\u00e9 au panier', icon: 'success' });
+      wx.showToast({ title: 'Ajouté au panier', icon: 'success' });
     } else {
-      wx.showToast({ title: 'Quantit\u00e9 maximale atteinte', icon: 'none' });
+      wx.showToast({ title: 'Quantité maximale atteinte', icon: 'none' });
     }
   },
+
   handleOpenProduct(event) {
     wx.navigateTo({ url: `/pages/detail/index?id=${event.currentTarget.dataset.id}` });
   },

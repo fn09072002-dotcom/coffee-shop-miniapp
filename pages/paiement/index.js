@@ -1,18 +1,17 @@
 // ============================================================================
-// PAIEMENT SIMULÉ + CRÉATION DE LA COMMANDE
-//
-// Règle d'or : un paiement ne doit ni se perdre ni se faire deux fois.
-//  - la commande en attente est ENREGISTRÉE AVANT l'appel réseau ;
-//  - un réessai renvoie le MÊME transactionId : le serveur ne crée pas de doublon ;
-//  - on ne vide le panier qu'après la réponse 201.
-//
-// États : loading | review | processing | pending | success | blocked | error | loadError
+// PAIEMENT (docs/17-money-path.md)
+// Trace enregistrée AVANT le débit, effacée seulement quand la commande existe.
+// V2 : le transactionId de la commande est le txnid renvoyé par le paiement.
+// Etat de la trace : paying -> paid -> (effacée) ; uncertain : on ne repaie pas.
 // ============================================================================
 
 import { createLogger } from '../../utils/logger';
-import { shopAPI } from '../../utils/apis/shop';
-import { formatPrice } from '../../utils/shop-format';
+import { productsAPI } from '../../utils/apis/products';
 import { ordersAPI } from '../../utils/apis/orders';
+import { nativeService } from '../../utils/apis/native';
+import { merchantCode } from '../../utils/payment/rail';
+import { isDefinitelyUnpaid } from '../../utils/payment/outcome';
+import { formatPrice } from '../../utils/formatters/money';
 import {
   getCart,
   clearCart,
@@ -25,17 +24,8 @@ const log = createLogger('paiement');
 const app = getApp();
 const { STATE_KEYS } = app.globalData;
 
-const SIMULATED_PAYMENT_MS = 1200;
-
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-// Un identifiant par tentative de paiement : lettres, chiffres, "-" (max 64 caractères).
-const makeTransactionId = () =>
-  `TXN-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-
-// Le serveur a clairement refusé (400, 404, 409...) : rien n'a été créé.
-// Pas de réponse (status 0) ou erreur serveur (5xx) : on ne sait pas.
-const isRefusal = (err) => err && err.status >= 400 && err.status < 500;
+// Référence de l'achat envoyée au paiement (avant d'avoir le txnid).
+const makeOrderRef = () => `CMD-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
 Page({
   data: {
@@ -51,22 +41,36 @@ Page({
   onLoad() {
     const { eventBus } = app.globalData;
     this.setData({ rootStyle: eventBus.getState(STATE_KEYS.ROOT_STYLE) || '' });
-
-    // Une commande payée mais pas confirmée par le serveur passe avant tout.
-    const pending = getPendingOrder();
-    if (pending) {
-      this.setData({
-        status: 'pending',
-        totalLabel: pending.totalLabel || '',
-        message:
-          "Une commande payée n'a pas encore été confirmée. Ta commande n'est pas perdue : appuie sur « Finaliser ».",
-      });
-      return;
-    }
-    this.loadSummary();
+    this.resume();
   },
 
-  // Relit le panier sur l'API : stock et prix à jour AVANT de payer.
+  // Une trace existante passe avant tout nouveau paiement.
+  resume() {
+    const pending = getPendingOrder();
+    if (!pending) {
+      this.loadSummary();
+      return;
+    }
+    if (pending.state === 'paying' || pending.state === 'uncertain') {
+      this.showUncertain(pending);
+      return;
+    }
+    this.showPaid(pending, 'Ton paiement est fait, la commande reste à confirmer.');
+  },
+
+  showUncertain(pending) {
+    this.setData({
+      status: 'uncertain',
+      totalLabel: pending.totalLabel,
+      message: `Nous ne savons pas si tu as été débité. Ne paie pas une seconde fois. Vérifie ton historique Orange Money. Référence : ${pending.transactionId}`,
+    });
+  },
+
+  showPaid(pending, message) {
+    this.setData({ status: 'pending', totalLabel: pending.totalLabel, message });
+  },
+
+  // Stock et prix à jour AVANT de payer.
   async loadSummary() {
     const cart = getCart();
     if (!cart.length) {
@@ -75,20 +79,12 @@ Page({
     }
     this.setData({ status: 'loading' });
     try {
-      const res = await shopAPI.products({
-        ids: cart.map((l) => l.productId).join(','),
-        limit: 50,
-      });
-      const byId = {};
-      ((res && res.data) || []).forEach((p) => {
-        byId[p.id] = p;
-      });
-
+      const products = await productsAPI.byIds(cart.map((l) => l.productId));
       const issues = [];
       const lines = [];
       let total = 0;
       cart.forEach((stored) => {
-        const p = byId[stored.productId];
+        const p = products.find((item) => item.id === stored.productId);
         if (!p) {
           issues.push("Un café de ton panier n'existe plus.");
           return;
@@ -97,32 +93,25 @@ Page({
           issues.push(`${p.name} : stock insuffisant.`);
           return;
         }
-        const subtotal = p.price * stored.quantity;
-        total += subtotal;
+        total += p.price * stored.quantity;
         lines.push({
           id: p.id,
           name: p.name,
           quantity: stored.quantity,
-          unitLabel: formatPrice(p.price),
-          subtotalLabel: formatPrice(subtotal),
+          unitLabel: p.priceLabel,
+          subtotalLabel: formatPrice(p.price * stored.quantity),
         });
       });
-
       if (issues.length) {
         this.setData({ status: 'blocked', issues });
         return;
       }
+      this._amount = total;
       this._items = cart.map((l) => ({ productId: l.productId, quantity: l.quantity }));
       this.setData({ status: 'review', lines, totalLabel: formatPrice(total) });
     } catch (err) {
       log.warn('summary failed:', err);
-      this.setData({
-        status: 'loadError',
-        message:
-          err && err.status === 0
-            ? 'Impossible de joindre le serveur. Vérifie ta connexion.'
-            : (err && err.message) || 'Une erreur est survenue.',
-      });
+      this.setData({ status: 'loadError', message: (err && err.message) || 'Erreur réseau.' });
     }
   },
 
@@ -130,41 +119,65 @@ Page({
     this.loadSummary();
   },
 
-  // Le client confirme, puis le paiement est simulé.
-  handlePay() {
+  async handlePay() {
     if (this.data.status !== 'review' || this._busy) {
       return;
     }
-    wx.showModal({
-      title: 'Paiement simulé',
-      content: `Confirmer le paiement de ${this.data.totalLabel} ?`,
-      confirmText: 'Payer',
-      cancelText: 'Annuler',
-      success: (res) => {
-        if (res.confirm) {
-          this.pay();
-        }
-      },
-    });
-  },
-
-  async pay() {
-    if (this._busy) {
+    const code = merchantCode();
+    if (code === '0') {
+      this.setData({ status: 'error', message: 'Paiement indisponible. Rien n’a été débité.' });
       return;
     }
-    this._busy = true;
-    this.setData({ status: 'processing', message: 'Paiement en cours…' });
-    await sleep(SIMULATED_PAYMENT_MS); // le « paiement »
-
-    // Le paiement est fait : on le note AVANT de parler au serveur.
+    const orderRef = makeOrderRef();
     const pending = {
-      transactionId: makeTransactionId(),
+      transactionId: orderRef, // remplacé par le txnid après le paiement
       items: this._items,
       totalLabel: this.data.totalLabel,
+      state: 'paying',
     };
     setPendingOrder(pending);
+    if (!getPendingOrder()) {
+      this.setData({ status: 'error', message: 'Stockage indisponible. Rien n’a été débité.' });
+      return;
+    }
+
+    this._busy = true;
+    this.setData({ status: 'processing', message: 'Paiement en cours…' });
+    let result;
+    try {
+      result = await nativeService.pay({
+        amount: this._amount,
+        receiver: code,
+        receiverName: 'Café Shop',
+        orderId: orderRef,
+        reference: orderRef,
+        description: 'Achat de cafés',
+      });
+    } catch (err) {
+      this._busy = false;
+      log.warn('payment failed:', err);
+      if (isDefinitelyUnpaid(err)) {
+        clearPendingOrder();
+        this.setData({ status: 'review' });
+        wx.showToast({ title: 'Paiement non effectué', icon: 'none' });
+      } else {
+        const uncertain = { ...pending, state: 'uncertain' };
+        setPendingOrder(uncertain);
+        this.showUncertain(uncertain);
+      }
+      return;
+    }
+
     this._busy = false;
-    await this.submit(pending);
+    if (!result || !result.txnid) {
+      const uncertain = { ...pending, state: 'uncertain' };
+      setPendingOrder(uncertain);
+      this.showUncertain(uncertain);
+      return;
+    }
+    const paid = { ...pending, transactionId: result.txnid, state: 'paid' };
+    setPendingOrder(paid);
+    await this.submit(paid);
   },
 
   async submit(pending) {
@@ -174,11 +187,10 @@ Page({
     this._busy = true;
     this.setData({ status: 'processing', message: 'Envoi de la commande…' });
     try {
-            const order = await ordersAPI.create({
+      const order = await ordersAPI.create({
         transactionId: pending.transactionId,
         items: pending.items,
       });
-      // 201 reçu : la commande existe. Seulement maintenant, on nettoie.
       clearPendingOrder();
       clearCart();
       this.setData({
@@ -187,36 +199,29 @@ Page({
         totalLabel: pending.totalLabel,
       });
     } catch (err) {
+      // Le client a payé : on garde la trace, quelle que soit l'erreur.
       log.warn('create order failed:', err);
-      if (isRefusal(err)) {
-        // Refus clair du serveur : aucune commande créée, rien à reprendre.
-        clearPendingOrder();
-        this.setData({
-          status: 'error',
-          message: (err && err.message) || 'La commande a été refusée.',
-        });
-      } else {
-        // Réseau coupé ou erreur serveur : on garde la commande en attente.
-        this.setData({
-          status: 'pending',
-          totalLabel: pending.totalLabel,
-          message:
-            'Connexion interrompue. Ta commande est conservée : appuie sur « Finaliser » pour la confirmer, sans être débité une seconde fois.',
-        });
-      }
+      this.showPaid(
+        pending,
+        `Ton paiement est fait mais la commande n’est pas confirmée (${err.message}). Réessaie. Référence : ${pending.transactionId}`
+      );
     } finally {
       this._busy = false;
     }
   },
 
-  // Même transactionId qu'avant : le serveur renvoie la commande existante.
+  // Même txnid qu'avant : le serveur renvoie la commande existante.
   handleFinalize() {
     const pending = getPendingOrder();
-    if (!pending) {
-      this.loadSummary();
+    if (pending && pending.state === 'paid') {
+      this.submit(pending);
       return;
     }
-    this.submit(pending);
+    this.resume();
+  },
+
+  handleRefresh() {
+    this.resume();
   },
 
   handleBackToCart() {
@@ -227,11 +232,7 @@ Page({
     wx.switchTab({ url: '/pages/index/index' });
   },
 
-  // La page Commandes sera créée à l'étape suivante.
   handleOpenOrders() {
-    wx.switchTab({
-      url: '/pages/commandes/index',
-      fail: () => wx.showToast({ title: 'Page bientôt disponible', icon: 'none' }),
-    });
+    wx.switchTab({ url: '/pages/commandes/index' });
   },
 });
